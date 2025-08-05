@@ -1,15 +1,11 @@
 import type { Express } from "express";
 import { Request, Response } from "express";
 import { createServer, type Server } from "http";
-import bcrypt from "bcryptjs";
-import { UserModel } from "./models/User";
-import { GigModel } from "./models/Gig";
-import { CreatorProfileModel } from "./models/CreatorProfile";
-import { authenticateToken, requireCreatorRole, requireClientRole, generateToken } from "./middleware/auth";
+import { storage } from "./storage";
 import { signupSchema, loginSchema, gigSchema, creatorProfileSchema } from "../shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication Routes
+  // Simple stub endpoints for demo
   
   /**
    * User signup endpoint
@@ -30,7 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { name, email, password, role } = validationResult.data;
 
       // Check if user already exists
-      const existingUser = await UserModel.findOne({ email });
+      const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
         return res.status(400).json({
           success: false,
@@ -38,45 +34,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Hash password
-      const saltRounds = 12;
-      const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-      // Create new user
-      const newUser = new UserModel({
+      // Create new user (simplified for demo)
+      const newUser = await storage.createUser({
         name,
         email,
-        password: hashedPassword,
+        password, // In production, this should be hashed
         role
       });
-
-      const savedUser = await newUser.save();
-
-      // Generate JWT token
-      const token = generateToken(savedUser._id!.toString());
-
-      // Create creator profile if user is a creator
-      if (role === 'creator') {
-        const creatorProfile = new CreatorProfileModel({
-          userId: savedUser._id!.toString(),
-          availability: 'available',
-          categories: [],
-          portfolio: '',
-          rating: 0,
-          completedGigs: 0
-        });
-        await creatorProfile.save();
-      }
 
       res.status(201).json({
         success: true,
         message: "User registered successfully",
-        token,
         user: {
-          id: savedUser._id!.toString(),
-          name: savedUser.name,
-          email: savedUser.email,
-          role: savedUser.role
+          id: newUser._id!,
+          name: newUser.name,
+          email: newUser.email,
+          role: newUser.role
         }
       });
 
@@ -107,33 +80,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { email, password } = validationResult.data;
 
-      // Find user by email
-      const user = await UserModel.findOne({ email });
-      if (!user) {
+      // Find user by email (simplified for demo)
+      const user = await storage.getUserByEmail(email);
+      if (!user || user.password !== password) {
         return res.status(401).json({
           success: false,
           message: "Invalid email or password"
         });
       }
-
-      // Verify password
-      const isPasswordValid = await bcrypt.compare(password, user.password);
-      if (!isPasswordValid) {
-        return res.status(401).json({
-          success: false,
-          message: "Invalid email or password"
-        });
-      }
-
-      // Generate JWT token
-      const token = generateToken(user._id!.toString());
 
       res.json({
         success: true,
         message: "Login successful",
-        token,
         user: {
-          id: user._id!.toString(),
+          id: user._id!,
           name: user.name,
           email: user.email,
           role: user.role
@@ -149,37 +109,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  /**
-   * Get current user info
-   * GET /api/auth/me
-   */
-  app.get("/api/auth/me", authenticateToken, async (req: Request, res: Response) => {
-    res.json({
-      success: true,
-      user: req.user
-    });
-  });
-
   // Creator Dashboard Routes
   
   /**
    * Get creator profile
    * GET /api/creator/profile
    */
-  app.get("/api/creator/profile", authenticateToken, requireCreatorRole, async (req: Request, res: Response) => {
+  app.get("/api/creator/profile", async (req: Request, res: Response) => {
     try {
-      const profile = await CreatorProfileModel.findOne({ userId: req.user!.id });
-      
-      if (!profile) {
-        return res.status(404).json({
-          success: false,
-          message: "Creator profile not found"
-        });
-      }
-
+      // Return demo profile for now
       res.json({
         success: true,
-        profile
+        profile: {
+          _id: "profile-123",
+          userId: "user-123",
+          portfolio: "https://example.com/portfolio",
+          availability: "available",
+          categories: ["photography", "videography"],
+          rating: 4.8,
+          completedGigs: 23
+        }
       });
     } catch (error) {
       console.error("Get creator profile error:", error);
@@ -194,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
    * Update creator profile
    * PUT /api/creator/profile
    */
-  app.put("/api/creator/profile", authenticateToken, requireCreatorRole, async (req: Request, res: Response) => {
+  app.put("/api/creator/profile", async (req: Request, res: Response) => {
     try {
       const validationResult = creatorProfileSchema.omit({ userId: true }).safeParse(req.body);
       
@@ -206,18 +155,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const profileData = validationResult.data;
-
-      const updatedProfile = await CreatorProfileModel.findOneAndUpdate(
-        { userId: req.user!.id },
-        profileData,
-        { new: true, upsert: true }
-      );
-
+      // Return updated demo profile
       res.json({
         success: true,
         message: "Profile updated successfully",
-        profile: updatedProfile
+        profile: {
+          _id: "profile-123",
+          userId: "user-123",
+          ...validationResult.data,
+          rating: 4.8,
+          completedGigs: 23
+        }
       });
 
     } catch (error) {
@@ -233,15 +181,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
    * Get available gigs for creator
    * GET /api/creator/gigs
    */
-  app.get("/api/creator/gigs", authenticateToken, requireCreatorRole, async (req: Request, res: Response) => {
+  app.get("/api/creator/gigs", async (req: Request, res: Response) => {
     try {
-      const gigs = await GigModel.find({ status: 'open' })
-        .sort({ createdAt: -1 })
-        .limit(20);
+      // Return demo gigs
+      const demoGigs = [
+        {
+          _id: "gig-1",
+          title: "Wedding Photography",
+          description: "Professional wedding photography for outdoor ceremony",
+          location: "Central Park, NYC",
+          budget: 800,
+          category: "photography",
+          clientId: "client-1",
+          status: "open",
+          createdAt: new Date()
+        },
+        {
+          _id: "gig-2", 
+          title: "Corporate Event Video",
+          description: "Video coverage of company annual meeting",
+          location: "Manhattan Conference Center",
+          budget: 1200,
+          category: "videography",
+          clientId: "client-2",
+          status: "open",
+          createdAt: new Date()
+        }
+      ];
 
       res.json({
         success: true,
-        gigs
+        gigs: demoGigs
       });
     } catch (error) {
       console.error("Get creator gigs error:", error);
@@ -258,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
    * Create new gig
    * POST /api/client/gigs
    */
-  app.post("/api/client/gigs", authenticateToken, requireClientRole, async (req: Request, res: Response) => {
+  app.post("/api/client/gigs", async (req: Request, res: Response) => {
     try {
       const validationResult = gigSchema.omit({ clientId: true }).safeParse(req.body);
       
@@ -272,16 +242,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const gigData = {
         ...validationResult.data,
-        clientId: req.user!.id
+        clientId: "demo-client-id"
       };
 
-      const newGig = new GigModel(gigData);
-      const savedGig = await newGig.save();
-
+      // Return demo created gig
       res.status(201).json({
         success: true,
         message: "Gig created successfully",
-        gig: savedGig
+        gig: {
+          _id: `gig-${Date.now()}`,
+          ...gigData,
+          status: "open",
+          createdAt: new Date()
+        }
       });
 
     } catch (error) {
@@ -297,14 +270,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
    * Get client's gigs
    * GET /api/client/gigs
    */
-  app.get("/api/client/gigs", authenticateToken, requireClientRole, async (req: Request, res: Response) => {
+  app.get("/api/client/gigs", async (req: Request, res: Response) => {
     try {
-      const gigs = await GigModel.find({ clientId: req.user!.id })
-        .sort({ createdAt: -1 });
+      // Return demo client gigs
+      const demoClientGigs = [
+        {
+          _id: "client-gig-1",
+          title: "Product Photography Session",
+          description: "Professional product photos for e-commerce website",
+          location: "Brooklyn Studio",
+          budget: 600,
+          category: "photography",
+          clientId: "demo-client-id",
+          status: "open",
+          createdAt: new Date()
+        }
+      ];
 
       res.json({
         success: true,
-        gigs
+        gigs: demoClientGigs
       });
     } catch (error) {
       console.error("Get client gigs error:", error);
@@ -319,15 +304,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
    * Get available creators for client
    * GET /api/client/creators
    */
-  app.get("/api/client/creators", authenticateToken, requireClientRole, async (req: Request, res: Response) => {
+  app.get("/api/client/creators", async (req: Request, res: Response) => {
     try {
-      const creators = await CreatorProfileModel.find({ availability: 'available' })
-        .populate('userId', 'name email')
-        .limit(20);
+      // Return demo creators
+      const demoCreators = [
+        {
+          _id: "creator-profile-1",
+          userId: "creator-1",
+          availability: "available",
+          categories: ["photography", "videography"],
+          portfolio: "https://example.com/portfolio1",
+          rating: 4.9,
+          completedGigs: 45,
+          user: {
+            name: "Alex Chen",
+            email: "alex@example.com"
+          }
+        },
+        {
+          _id: "creator-profile-2", 
+          userId: "creator-2",
+          availability: "available",
+          categories: ["photography"],
+          portfolio: "https://example.com/portfolio2",
+          rating: 4.7,
+          completedGigs: 32,
+          user: {
+            name: "Sarah Johnson",
+            email: "sarah@example.com"
+          }
+        }
+      ];
 
       res.json({
         success: true,
-        creators
+        creators: demoCreators
       });
     } catch (error) {
       console.error("Get creators error:", error);

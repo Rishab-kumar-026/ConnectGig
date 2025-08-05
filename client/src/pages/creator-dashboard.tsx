@@ -29,7 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { creatorProfileSchema, type CreatorProfileData, type Gig } from "../../../shared/schema";
+import { creatorProfileSchema, type CreatorProfileData, type CreatorProfile, type Gig } from "../../../shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 const GIG_CATEGORIES = [
@@ -72,14 +72,20 @@ export default function CreatorDashboard() {
   }, [setLocation, toast]);
 
   // Get creator profile
-  const { data: profileData, isLoading: profileLoading } = useQuery({
+  const { data: profileData, isLoading: profileLoading } = useQuery<{
+    success: boolean;
+    profile: CreatorProfile;
+  }>({
     queryKey: ["/api/creator/profile"],
     enabled: !!user,
     retry: 1
   });
 
   // Get available gigs
-  const { data: gigsData, isLoading: gigsLoading } = useQuery({
+  const { data: gigsData, isLoading: gigsLoading } = useQuery<{
+    success: boolean;
+    gigs: Gig[];
+  }>({
     queryKey: ["/api/creator/gigs"],
     enabled: !!user,
     retry: 1

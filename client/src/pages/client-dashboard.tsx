@@ -68,14 +68,20 @@ export default function ClientDashboard() {
   }, [setLocation, toast]);
 
   // Get client's gigs
-  const { data: gigsData, isLoading: gigsLoading } = useQuery({
+  const { data: gigsData, isLoading: gigsLoading } = useQuery<{
+    success: boolean;
+    gigs: Gig[];
+  }>({
     queryKey: ["/api/client/gigs"],
     enabled: !!user,
     retry: 1
   });
 
   // Get available creators
-  const { data: creatorsData, isLoading: creatorsLoading } = useQuery({
+  const { data: creatorsData, isLoading: creatorsLoading } = useQuery<{
+    success: boolean;
+    creators: (CreatorProfile & { user: { name: string; email: string } })[];
+  }>({
     queryKey: ["/api/client/creators"],
     enabled: !!user,
     retry: 1

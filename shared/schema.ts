@@ -39,6 +39,9 @@ export type LoginData = z.infer<typeof loginSchema>;
 export type GigData = z.infer<typeof gigSchema>;
 export type CreatorProfileData = z.infer<typeof creatorProfileSchema>;
 
+// User insert type (for new user creation)
+export type InsertUser = Omit<User, '_id' | 'createdAt' | 'updatedAt'>;
+
 // User interface for MongoDB
 export interface User {
   _id?: string;

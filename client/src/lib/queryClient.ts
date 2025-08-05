@@ -13,9 +13,9 @@ export async function apiRequest(
 ): Promise<any> {
   const token = localStorage.getItem("token");
   
-  const headers: HeadersInit = {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...options.headers,
+    ...((options.headers as Record<string, string>) || {}),
   };
   
   if (token) {
@@ -44,7 +44,7 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const token = localStorage.getItem("token");
     
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
     
