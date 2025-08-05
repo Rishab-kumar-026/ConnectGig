@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(264, 91%, 69%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+  
+  /* ConnectGig Brand Colors */
+  --electric-purple: hsl(264, 91%, 69%);
+  --neon-blue: hsl(217, 91%, 60%);
+  --sunset-orange: hsl(29, 93%, 61%);
+  --sky-blue: hsl(199, 89%, 48%);
+  --deep-charcoal: hsl(222, 84%, 5%);
+  --off-white: hsl(210, 20%, 98%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(264, 91%, 69%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .gradient-bg {
+    background: linear-gradient(135deg, hsl(264, 91%, 69%) 0%, hsl(217, 91%, 60%) 100%);
+  }
+  
+  .mesh-bg {
+    background: 
+      radial-gradient(circle at 20% 50%, hsl(264, 91%, 69%) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, hsl(217, 91%, 60%) 0%, transparent 50%),
+      radial-gradient(circle at 40% 80%, hsl(29, 93%, 61%) 0%, transparent 50%);
+  }
+  
+  .blob-bg {
+    background: linear-gradient(45deg, hsl(264, 91%, 69%), hsl(217, 91%, 60%));
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  }
+}
+
+@layer utilities {
+  .text-electric-purple {
+    color: hsl(264, 91%, 69%);
+  }
+  
+  .text-neon-blue {
+    color: hsl(217, 91%, 60%);
+  }
+  
+  .text-sunset-orange {
+    color: hsl(29, 93%, 61%);
+  }
+  
+  .text-sky-blue {
+    color: hsl(199, 89%, 48%);
+  }
+  
+  .bg-electric-purple {
+    background-color: hsl(264, 91%, 69%);
+  }
+  
+  .bg-neon-blue {
+    background-color: hsl(217, 91%, 60%);
+  }
+  
+  .bg-sunset-orange {
+    background-color: hsl(29, 93%, 61%);
+  }
+  
+  .bg-sky-blue {
+    background-color: hsl(199, 89%, 48%);
+  }
+  
+  .bg-deep-charcoal {
+    background-color: hsl(222, 84%, 5%);
+  }
+  
+  .bg-off-white {
+    background-color: hsl(210, 20%, 98%);
+  }
+}
