@@ -182,7 +182,7 @@ export default function CreatorDashboard() {
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center h-auto sm:h-16 py-2 sm:py-0 gap-2 sm:gap-0">
+          <div className="flex justify-between items-center h-auto sm:h-16 py-2 sm:py-0">
             <div className="flex items-center">
               <h1 className="text-xl sm:text-2xl font-bold gradient-bg bg-clip-text text-transparent">
                 ConnectGig
@@ -233,31 +233,31 @@ export default function CreatorDashboard() {
                     Update your portfolio and availability
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-3 sm:px-6">
                   {profileLoading ? (
-                    <div className="space-y-4">
-                      <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
-                      <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
-                      <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+                    <div className="space-y-3 sm:space-y-4">
+                      <div className="h-3 sm:h-4 bg-gray-200 rounded animate-pulse"></div>
+                      <div className="h-3 sm:h-4 bg-gray-200 rounded animate-pulse"></div>
+                      <div className="h-3 sm:h-4 bg-gray-200 rounded animate-pulse"></div>
                     </div>
                   ) : (
                     <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 sm:space-y-4">
                         <FormField
                           control={form.control}
                           name="portfolio"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Portfolio URL</FormLabel>
+                              <FormLabel className="text-sm font-medium">Portfolio URL</FormLabel>
                               <FormControl>
                                 <Input
-                                  placeholder="https://your-portfolio.com or Behance/Instagram link"
+                                  placeholder="https://your-portfolio.com"
                                   {...field}
-                                  className="focus:border-electric-purple focus:ring-electric-purple"
+                                  className="focus:border-electric-purple focus:ring-electric-purple text-sm"
                                 />
                               </FormControl>
-                              <FormDescription>
-                                Add links to your work (YouTube, Behance, Instagram, personal website)
+                              <FormDescription className="text-xs sm:text-sm">
+                                Add links to your work
                               </FormDescription>
                               <FormMessage />
                             </FormItem>
@@ -405,32 +405,35 @@ export default function CreatorDashboard() {
                           whileHover={{ scale: 1.02 }}
                           className="p-6 border rounded-lg hover:shadow-md transition-all cursor-pointer"
                         >
-                          <div className="flex justify-between items-start mb-3">
-                            <h3 className="text-lg font-semibold text-gray-900">{gig.title}</h3>
-                            <span className="text-2xl font-bold text-green-600">${gig.budget}</span>
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 gap-2">
+                            <div className="flex-1">
+                              <h3 className="text-base sm:text-lg font-semibold text-gray-900 leading-tight">{gig.title}</h3>
+                            </div>
+                            <span className="text-xl sm:text-2xl font-bold text-green-600">${gig.budget}</span>
                           </div>
-                          <p className="text-gray-600 mb-3">{gig.description}</p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-4">
-                              <span className="flex items-center text-sm text-gray-500">
-                                <MapPin className="h-4 w-4 mr-1" />
+                          <p className="text-gray-600 mb-3 text-sm sm:text-base">{gig.description}</p>
+                          <div className="flex flex-col gap-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:space-x-4">
+                              <span className="flex items-center text-xs sm:text-sm text-gray-500">
+                                <MapPin className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                                 {gig.location}
                               </span>
-                              <span className="flex items-center text-sm text-gray-500">
-                                <Clock className="h-4 w-4 mr-1" />
+                              <span className="flex items-center text-xs sm:text-sm text-gray-500">
+                                <Clock className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                                 {gig.category}
                               </span>
                             </div>
-                            <div className="flex space-x-2">
+                            <div className="flex flex-col sm:flex-row gap-2">
                               <Button 
                                 size="sm" 
-                                className="bg-electric-purple hover:bg-electric-purple/90 text-white"
+                                className="w-full bg-electric-purple hover:bg-electric-purple/90 text-white text-xs sm:text-sm"
                                 onClick={() => {
                                   setSelectedGig(gig);
                                   setShowApplyModal(true);
                                 }}
                               >
-                                Apply to Gig
+                                <span className="hidden sm:inline">Apply to Gig</span>
+                                <span className="sm:hidden">Apply</span>
                               </Button>
                               <Button 
                                 size="sm" 
@@ -444,7 +447,7 @@ export default function CreatorDashboard() {
                                   setSelectedGig(gig);
                                   setShowChatModal(true);
                                 }}
-                                className="text-xs sm:text-sm flex-1"
+                                className="w-full text-xs sm:text-sm"
                               >
                                 <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                                 <span className="hidden sm:inline">Chat with Client</span>

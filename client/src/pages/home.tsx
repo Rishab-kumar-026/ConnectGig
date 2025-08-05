@@ -81,12 +81,12 @@ export default function Home() {
             
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center space-x-4">
-              <Link href="/creator">
+              <Link href="/creator-dashboard">
                 <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
                   Creator
                 </Button>
               </Link>
-              <Link href="/client">
+              <Link href="/client-dashboard">
                 <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
                   Client
                 </Button>
@@ -149,12 +149,12 @@ export default function Home() {
               >
                 Reviews
               </button>
-              <Link href="/creator">
+              <Link href="/creator-dashboard">
                 <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start w-full">
                   Creator
                 </Button>
               </Link>
-              <Link href="/client">
+              <Link href="/client-dashboard">
                 <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start w-full">
                   Client
                 </Button>

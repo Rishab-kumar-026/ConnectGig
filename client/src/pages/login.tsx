@@ -104,7 +104,7 @@ export default function Login() {
         >
           <Card className="shadow-2xl border-0 backdrop-blur-sm bg-white/90">
             <CardHeader className="text-center space-y-2">
-              <div className="mx-auto w-16 h-16 bg-gradient-to-br from-electric-purple to-neon-blue rounded-2xl flex items-center justify-center mb-4">
+              <div className="mx-auto w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mb-4">
                 <LogIn className="h-8 w-8 text-white" />
               </div>
               <CardTitle className="text-3xl font-bold text-gray-900">

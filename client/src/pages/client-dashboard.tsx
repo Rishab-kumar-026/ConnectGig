@@ -187,7 +187,7 @@ export default function ClientDashboard() {
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center h-auto sm:h-16 py-2 sm:py-0 gap-2 sm:gap-0">
+          <div className="flex justify-between items-center h-auto sm:h-16 py-2 sm:py-0">
             <div className="flex items-center">
               <h1 className="text-xl sm:text-2xl font-bold gradient-bg bg-clip-text text-transparent">
                 ConnectGig
@@ -238,13 +238,13 @@ export default function ClientDashboard() {
                     Find the perfect creator for your project
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-3 sm:px-6">
                   {!showNewGigForm ? (
                     <Button 
                       onClick={() => setShowNewGigForm(true)}
-                      className="w-full gradient-bg text-white"
+                      className="w-full gradient-bg text-white text-sm sm:text-base"
                     >
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                       Create New Gig
                     </Button>
                   ) : (
