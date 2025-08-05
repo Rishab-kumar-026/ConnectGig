@@ -501,9 +501,12 @@ export default function ClientDashboard() {
                           className="p-4 border rounded-lg hover:shadow-md transition-all cursor-pointer"
                         >
                           <div className="flex items-center mb-3">
-                            <div className="w-12 h-12 bg-gradient-to-br from-electric-purple to-neon-blue rounded-full flex items-center justify-center text-white font-bold">
-                              {creator.userId?.name?.charAt(0) || 'C'}
-                            </div>
+                            <Avatar className="h-12 w-12 mr-3">
+                              <AvatarImage src={`https://i.pravatar.cc/150?img=${creator._id?.slice(-1) || '1'}`} />
+                              <AvatarFallback className="bg-gradient-to-br from-electric-purple to-neon-blue text-white font-bold">
+                                {creator.user?.name?.charAt(0) || 'C'}
+                              </AvatarFallback>
+                            </Avatar>
                             <div className="ml-3 flex-1">
                               <div className="flex items-center justify-between">
                                 <h4 className="font-semibold text-gray-900">{creator.userId?.name}</h4>
@@ -614,7 +617,7 @@ export default function ClientDashboard() {
 
       {/* Chat Modal */}
       <ChatModal
-        isOpen={showChatModal}
+        isOpen={showChatModal && !!chatPartner}
         onClose={() => {
           setShowChatModal(false);
           setChatPartner(null);

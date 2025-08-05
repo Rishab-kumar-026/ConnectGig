@@ -16,12 +16,12 @@ interface ChatModalProps {
     id: string;
     name: string;
     role: "client" | "creator";
-  };
+  } | null;
   currentUser: {
     id: string;
     name: string;
     role: "client" | "creator";
-  };
+  } | null;
   gigTitle?: string;
 }
 
@@ -39,7 +39,11 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const chatId = `${currentUser.id}-${chatPartner?.id || 'default'}`;
+  if (!chatPartner || !currentUser) {
+    return null;
+  }
+
+  const chatId = `${currentUser.id}-${chatPartner.id}`;
 
   // Fetch chat messages
   const { data: messagesData, isLoading } = useQuery<{
@@ -47,7 +51,7 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
     messages: ChatMessage[];
   }>({
     queryKey: ["/api/chats", chatId],
-    enabled: isOpen && !!chatPartner,
+    enabled: isOpen && !!chatPartner && !!currentUser,
     retry: 1
   });
 
@@ -94,15 +98,15 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center space-x-3">
             <Avatar className="h-8 w-8">
-              <AvatarImage src={`https://i.pravatar.cc/150?img=${chatPartner.id.slice(-1)}`} />
+              <AvatarImage src={`https://i.pravatar.cc/150?img=${chatPartner?.id?.slice(-1) || '1'}`} />
               <AvatarFallback className="bg-gradient-to-br from-electric-purple to-neon-blue text-white">
-                {chatPartner.name.charAt(0)}
+                {chatPartner?.name?.charAt(0) || 'U'}
               </AvatarFallback>
             </Avatar>
             <div>
-              <div className="font-semibold">{chatPartner.name}</div>
+              <div className="font-semibold">{chatPartner?.name || 'User'}</div>
               <div className="text-sm text-gray-500 font-normal">
-                {chatPartner.role === "client" ? "Client" : "Creator"}
+                {chatPartner?.role === "client" ? "Client" : "Creator"}
               </div>
             </div>
           </DialogTitle>

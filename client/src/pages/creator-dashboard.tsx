@@ -509,7 +509,7 @@ export default function CreatorDashboard() {
 
       {/* Chat Modal */}
       <ChatModal
-        isOpen={showChatModal}
+        isOpen={showChatModal && !!chatPartner}
         onClose={() => {
           setShowChatModal(false);
           setChatPartner(null);
