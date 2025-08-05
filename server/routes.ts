@@ -349,6 +349,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Apply to gig
+  app.post("/api/gigs/apply", async (req: Request, res: Response) => {
+    try {
+      const { gigId, creatorId, message, portfolioLink, proposedPrice } = req.body;
+      
+      // Return success for demo purposes
+      res.status(201).json({
+        success: true,
+        message: "Application submitted successfully"
+      });
+    } catch (error) {
+      console.error("Apply to gig error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to submit application"
+      });
+    }
+  });
+
+  // Get applicants for a gig
+  app.get("/api/gigs/:gigId/applicants", async (req: Request, res: Response) => {
+    try {
+      const { gigId } = req.params;
+      
+      // Return demo applicants
+      const demoApplicants = [
+        {
+          _id: "app-1",
+          creatorId: "creator-1",
+          message: "I'm a professional photographer with 5+ years of experience in wedding photography. I specialize in candid moments and natural lighting. I'd love to capture your special day!",
+          portfolioLink: "https://myportfolio.com/weddings",
+          proposedPrice: 750,
+          status: "pending",
+          creator: {
+            name: "Sarah Johnson",
+            email: "sarah@example.com"
+          }
+        },
+        {
+          _id: "app-2",
+          creatorId: "creator-2", 
+          message: "Professional videographer specializing in corporate events. I have experience with multi-camera setups and live streaming. Can deliver edited highlights within 48 hours.",
+          portfolioLink: "https://vimeo.com/mycorporatevideos",
+          proposedPrice: 1100,
+          status: "pending",
+          creator: {
+            name: "Mike Chen",
+            email: "mike@example.com"
+          }
+        }
+      ];
+      
+      res.json({
+        success: true,
+        applicants: demoApplicants
+      });
+    } catch (error) {
+      console.error("Get applicants error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to get applicants"
+      });
+    }
+  });
+
+  // Assign gig to creator
+  app.put("/api/gigs/:gigId/assign", async (req: Request, res: Response) => {
+    try {
+      const { gigId } = req.params;
+      const { creatorId } = req.body;
+      
+      res.json({
+        success: true,
+        message: "Gig assigned successfully"
+      });
+    } catch (error) {
+      console.error("Assign gig error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to assign gig"
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

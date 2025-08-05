@@ -1,0 +1,164 @@
+Updated Creator Dashboard Features
+🔵 1. Show Creator Avatar & Name in Profile
+🖼️ UI:
+
+Top-left profile section or sidebar
+
+Show:
+
+Circular avatar (upload or default icon)
+
+Creator full name (from MongoDB)
+
+🧠 Backend:
+
+Add avatarURL to User model
+
+js
+Copy
+Edit
+avatarURL: { type: String, default: "/default-avatar.png" }
+If using Cloudinary or local uploads, allow image upload + preview
+
+🟩 2. Apply to Gig – Functional Form
+🎯 Trigger: When clicking Apply button on any gig card.
+
+📄 Modal or Popup Form:
+
+Reason for applying (textarea)
+
+Optional link to related portfolio
+
+Bargain Option (suggest alternate price)
+
+Submit button
+
+📦 Backend:
+
+js
+Copy
+Edit
+POST /api/gigs/apply
+Body: {
+  gigId: "...",
+  creatorId: "...",
+  message: "...",
+  proposedPrice: 6000
+}
+Update applicants[] field in Gig model with creator ID + message + price
+
+🔃 UX Tip:
+Show toast “Application submitted. Waiting for client response.”
+
+🟨 3. Bargain Feature
+🧾 Inside Apply Form:
+
+Field: "Suggest your price"
+
+If creator is not satisfied with the client’s posted budget, they can suggest their own price
+
+DB Model Change (optional):
+
+js
+Copy
+Edit
+applicants: [
+  {
+    creatorId: ObjectId,
+    message: String,
+    proposedPrice: Number,
+    status: "pending" | "accepted" | "rejected"
+  }
+]
+🟧 4. Chat with Client – Real-Time Interface
+💬 Trigger: On clicking “Chat with Client” on a gig card or from accepted gigs list.
+
+UI:
+
+Open ChatBox with:
+
+Gig title at top
+
+Client name & avatar
+
+Message history
+
+Input field + send button
+
+Backend Schema:
+
+js
+Copy
+Edit
+Chat {
+  participants: [creatorId, clientId],
+  gigId: ObjectId,
+  messages: [
+    {
+      senderId: ObjectId,
+      text: String,
+      timestamp: Date
+    }
+  ]
+}
+Endpoints:
+
+js
+Copy
+Edit
+GET /api/chats/:creatorId   // Get all chats for sidebar/history
+POST /api/chats/:chatId/message   // Send new message
+Socket.io Integration (optional):
+
+For real-time messaging experience
+
+🟪 5. Messages Section – Chat History UI
+🧾 Sidebar or Full Section UI:
+
+List of recent chats:
+
+Client avatar
+
+Client name
+
+Gig title
+
+Last message preview
+
+Click opens full chat thread
+
+Backend:
+
+js
+Copy
+Edit
+GET /api/chats/creator/:id
+Returns:
+[
+  {
+    clientName,
+    clientAvatar,
+    gigTitle,
+    lastMessage,
+    chatId
+  }
+]
+✅ Updated Creator Dashboard Structure (Frontend)
+plaintext
+Copy
+Edit
+components/CreatorDashboard/
+├── ProfileCard.jsx             → Shows avatar, name, edit option
+├── GigList.jsx                 → Shows list of available gigs
+├── ApplyFormModal.jsx         → Modal with application form
+├── ChatBox.jsx                → Full chat UI with client
+├── MessageHistorySidebar.jsx  → Chat list with previews
+├── PortfolioUploader.jsx
+├── AvailabilityToggle.jsx
+├── GigPreferences.jsx
+🌐 Routes (Backend)
+Endpoint	Description
+POST /api/gigs/apply	Apply to a gig with message and price
+GET /api/chats/:creatorId	Get all chat threads
+GET /api/chats/:chatId	Load message history for a thread
+POST /api/chats/:chatId/message	Send a new message to a client

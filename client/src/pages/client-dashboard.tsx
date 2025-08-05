@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { ViewApplicantsModal } from "@/components/ViewApplicantsModal";
 import { 
   Plus, 
   Briefcase, 
@@ -42,6 +43,8 @@ export default function ClientDashboard() {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<any>(null);
   const [showNewGigForm, setShowNewGigForm] = useState(false);
+  const [selectedGig, setSelectedGig] = useState<Gig | null>(null);
+  const [showApplicantsModal, setShowApplicantsModal] = useState(false);
 
   useEffect(() => {
     // Check current route - if accessing via /client (temp route), bypass auth
@@ -183,7 +186,15 @@ export default function ClientDashboard() {
               </span>
             </div>
             <div className="flex items-center space-x-4">
-              <span className="text-gray-700">Welcome, {user.name}!</span>
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-neon-blue to-electric-purple rounded-full flex items-center justify-center text-white font-bold">
+                  {user.name?.charAt(0) || 'C'}
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-gray-900">Welcome, {user.name}!</div>
+                  <div className="text-xs text-gray-500">Client</div>
+                </div>
+              </div>
               <Button onClick={handleLogout} variant="outline" size="sm">
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
@@ -412,7 +423,14 @@ export default function ClientDashboard() {
                                 View Details
                               </Button>
                               {gig.status === 'open' && (
-                                <Button size="sm" className="bg-electric-purple hover:bg-electric-purple/90 text-white">
+                                <Button 
+                                  size="sm" 
+                                  className="bg-electric-purple hover:bg-electric-purple/90 text-white"
+                                  onClick={() => {
+                                    setSelectedGig(gig);
+                                    setShowApplicantsModal(true);
+                                  }}
+                                >
                                   View Applicants
                                 </Button>
                               )}
@@ -526,6 +544,16 @@ export default function ClientDashboard() {
           </div>
         </div>
       </div>
+
+      {/* View Applicants Modal */}
+      <ViewApplicantsModal
+        gig={selectedGig}
+        isOpen={showApplicantsModal}
+        onClose={() => {
+          setShowApplicantsModal(false);
+          setSelectedGig(null);
+        }}
+      />
     </div>
   );
 }

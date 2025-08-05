@@ -1,0 +1,216 @@
+CLIENT DASHBOARD – FULL FEATURE SET
+✅ 1. Gig Posting: Real-Time Update
+🧾 Client Side:
+Post Gig form includes:
+
+Title
+
+Description
+
+Location
+
+Time & Date
+
+Budget
+
+Duration
+
+Required skill tags (photography, editing, etc.)
+
+⚙️ Backend API:
+js
+Copy
+Edit
+POST /api/gigs/create
+Body: {
+  title,
+  description,
+  location,
+  price,
+  date,
+  duration,
+  tags,
+  clientId
+}
+✅ What Happens After Posting:
+Gig added to:
+
+🔹 Creator Dashboard → Available Gigs section
+
+🔹 Client Dashboard → “My Posted Gigs” section (history)
+
+🔹 Stored in DB with status: 'open'
+
+🔍 2. Client Gig History – View & Manage
+🧭 UI Design:
+
+Section: “My Posted Gigs”
+
+Cards list:
+
+Title
+
+Date
+
+Budget
+
+Buttons:
+
+View Details
+
+View Applicants
+
+🔘 View Details:
+Opens modal with:
+
+Full gig info
+
+Status (Open / Booked / Expired)
+
+Timestamp
+
+🔘 View Applicants:
+Shows all creators who applied to the gig:
+
+Avatar + Name
+
+Price Bargained
+
+View Full Profile
+
+Chat / Accept / Reject
+
+⚙️ API Routes:
+js
+Copy
+Edit
+GET /api/gigs/client/:clientId
+GET /api/gigs/:gigId      // for view details
+GET /api/gigs/:gigId/applicants
+📍 3. Show Nearby Creators with Basic Info
+🧠 Location Logic:
+Use client’s location from:
+
+Gig post OR browser geolocation
+
+Filter creators with approximate geocoordinates (can be approximated by area/pincode)
+
+📄 Display:
+Creator cards with:
+
+Avatar
+
+Name
+
+Skills
+
+Price/hour
+
+View Profile button
+
+⚙️ API:
+js
+Copy
+Edit
+GET /api/creators/nearby?location=Hyderabad
+🧑‍🎨 4. View Creator Profile in Detail
+🧾 Modal or New Page:
+
+Avatar
+
+Name
+
+Skills
+
+Gig success rate
+
+Availability
+
+Portfolio
+
+Client reviews (optional)
+
+Buttons:
+
+Chat Now
+
+Book for Gig
+
+💬 5. Chat and Book Creator
+🔘 Chat Now:
+Opens chat UI with that creator (real-time or message-based)
+
+Same Chat model as earlier
+
+🔘 Book for Gig:
+Allows client to assign an already posted gig to this creator
+
+Or creates a new direct gig with him
+
+⚙️ Booking API:
+js
+Copy
+Edit
+POST /api/gigs/book
+Body: {
+  gigId,
+  creatorId,
+  clientId
+}
+✅ On Booking:
+Creator receives new chat message or notification
+
+Gig marked as booked
+
+Creator can view it in his “Accepted Gigs”
+
+🧱 BACKEND SCHEMAS TO SUPPORT THIS
+🔹 Gig.js (Updated)
+js
+Copy
+Edit
+{
+  title,
+  description,
+  location,
+  date,
+  duration,
+  budget,
+  status: 'open' | 'booked' | 'completed',
+  clientId,
+  applicants: [
+    {
+      creatorId,
+      message,
+      proposedPrice,
+      status: 'pending' | 'accepted' | 'rejected'
+    }
+  ],
+  assignedTo: ObjectId (creator)
+}
+🔹 User.js (Creator Role)
+js
+Copy
+Edit
+{
+  name,
+  role: 'creator',
+  skills: [String],
+  hourlyRate,
+  location,
+  avatarURL,
+  portfolio: [URL],
+  reviews: [{ clientName, rating, message }],
+}
+📌 UI COMPONENTS OVERVIEW
+plaintext
+Copy
+Edit
+components/ClientDashboard/
+├── PostGigForm.jsx
+├── MyGigsList.jsx
+├── GigDetailsModal.jsx
+├── ViewApplicantsModal.jsx
+├── NearbyCreatorsList.jsx
+├── CreatorProfileModal.jsx
+├── ChatBox.jsx
