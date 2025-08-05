@@ -1,0 +1,494 @@
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { 
+  Plus, 
+  Briefcase, 
+  MessageCircle, 
+  Users, 
+  Star, 
+  MapPin, 
+  DollarSign,
+  LogOut,
+  Clock,
+  User,
+  CheckCircle
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { gigSchema, type GigData, type Gig, type CreatorProfile } from "../../../shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+
+const GIG_CATEGORIES = [
+  "Photography",
+  "Videography", 
+  "Video/Photo Editing",
+  "Music Production",
+  "Graphic Design",
+  "Web Development"
+];
+
+export default function ClientDashboard() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<any>(null);
+  const [showNewGigForm, setShowNewGigForm] = useState(false);
+
+  useEffect(() => {
+    // Check if user is logged in and has client role
+    const token = localStorage.getItem("token");
+    const userData = localStorage.getItem("user");
+    
+    if (!token || !userData) {
+      setLocation("/login");
+      return;
+    }
+
+    const parsedUser = JSON.parse(userData);
+    if (parsedUser.role !== "client") {
+      toast({
+        title: "Access denied",
+        description: "This dashboard is for clients only",
+        variant: "destructive"
+      });
+      setLocation("/");
+      return;
+    }
+
+    setUser(parsedUser);
+  }, [setLocation, toast]);
+
+  // Get client's gigs
+  const { data: gigsData, isLoading: gigsLoading } = useQuery({
+    queryKey: ["/api/client/gigs"],
+    enabled: !!user,
+    retry: 1
+  });
+
+  // Get available creators
+  const { data: creatorsData, isLoading: creatorsLoading } = useQuery({
+    queryKey: ["/api/client/creators"],
+    enabled: !!user,
+    retry: 1
+  });
+
+  const form = useForm<Omit<GigData, "clientId">>({
+    resolver: zodResolver(gigSchema.omit({ clientId: true })),
+    defaultValues: {
+      title: "",
+      description: "",
+      location: "",
+      budget: 0,
+      category: ""
+    }
+  });
+
+  // Create gig mutation
+  const createGigMutation = useMutation({
+    mutationFn: async (data: Omit<GigData, "clientId">) => {
+      return apiRequest("/api/client/gigs", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Gig posted successfully!",
+        description: "Your gig is now live and visible to creators"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/client/gigs"] });
+      form.reset();
+      setShowNewGigForm(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to post gig",
+        description: error.message || "Please try again",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const onSubmit = (data: Omit<GigData, "clientId">) => {
+    createGigMutation.mutate(data);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    toast({
+      title: "Logged out",
+      description: "You have been successfully logged out"
+    });
+    setLocation("/");
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "open": return "text-green-600 bg-green-100";
+      case "assigned": return "text-blue-600 bg-blue-100";
+      case "completed": return "text-gray-600 bg-gray-100";
+      default: return "text-gray-600 bg-gray-100";
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-electric-purple"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <h1 className="text-2xl font-bold gradient-bg bg-clip-text text-transparent">
+                ConnectGig
+              </h1>
+              <span className="ml-4 px-3 py-1 bg-neon-blue text-white text-sm rounded-full">
+                Client Dashboard
+              </span>
+            </div>
+            <div className="flex items-center space-x-4">
+              <span className="text-gray-700">Welcome, {user.name}!</span>
+              <Button onClick={handleLogout} variant="outline" size="sm">
+                <LogOut className="h-4 w-4 mr-2" />
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Post New Gig Section */}
+          <div className="lg:col-span-1">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Plus className="h-5 w-5 mr-2" />
+                    Post a New Gig
+                  </CardTitle>
+                  <CardDescription>
+                    Find the perfect creator for your project
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {!showNewGigForm ? (
+                    <Button 
+                      onClick={() => setShowNewGigForm(true)}
+                      className="w-full gradient-bg text-white"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create New Gig
+                    </Button>
+                  ) : (
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <FormField
+                          control={form.control}
+                          name="title"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Gig Title</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="e.g., Product Photography Session"
+                                  {...field}
+                                  className="focus:border-electric-purple focus:ring-electric-purple"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="description"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Description</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Describe what you need..."
+                                  rows={3}
+                                  {...field}
+                                  className="focus:border-electric-purple focus:ring-electric-purple"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="location"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Location</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="e.g., Downtown NYC"
+                                  {...field}
+                                  className="focus:border-electric-purple focus:ring-electric-purple"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="category"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Category</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select category" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {GIG_CATEGORIES.map((category) => (
+                                    <SelectItem key={category} value={category.toLowerCase().replace(/\s+/g, '')}>
+                                      {category}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="budget"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Budget ($)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  placeholder="100"
+                                  {...field}
+                                  onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                                  className="focus:border-electric-purple focus:ring-electric-purple"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="flex space-x-2">
+                          <Button
+                            type="submit"
+                            className="flex-1 gradient-bg text-white"
+                            disabled={createGigMutation.isPending}
+                          >
+                            {createGigMutation.isPending ? "Posting..." : "Post Gig"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setShowNewGigForm(false)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+
+          {/* My Gigs Section */}
+          <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Briefcase className="h-5 w-5 mr-2" />
+                    My Posted Gigs
+                  </CardTitle>
+                  <CardDescription>
+                    Manage your active and completed gigs
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {gigsLoading ? (
+                    <div className="space-y-4">
+                      {[1, 2, 3].map(i => (
+                        <div key={i} className="p-4 border rounded-lg">
+                          <div className="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                          <div className="h-3 bg-gray-200 rounded animate-pulse mb-2"></div>
+                          <div className="h-3 bg-gray-200 rounded animate-pulse w-2/3"></div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : gigsData?.gigs?.length > 0 ? (
+                    <div className="space-y-4">
+                      {gigsData.gigs.map((gig: Gig) => (
+                        <motion.div
+                          key={gig._id}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          whileHover={{ scale: 1.02 }}
+                          className="p-6 border rounded-lg hover:shadow-md transition-all"
+                        >
+                          <div className="flex justify-between items-start mb-3">
+                            <div>
+                              <h3 className="text-lg font-semibold text-gray-900">{gig.title}</h3>
+                              <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(gig.status)}`}>
+                                {gig.status.charAt(0).toUpperCase() + gig.status.slice(1)}
+                              </span>
+                            </div>
+                            <span className="text-2xl font-bold text-green-600">${gig.budget}</span>
+                          </div>
+                          <p className="text-gray-600 mb-3">{gig.description}</p>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-4">
+                              <span className="flex items-center text-sm text-gray-500">
+                                <MapPin className="h-4 w-4 mr-1" />
+                                {gig.location}
+                              </span>
+                              <span className="flex items-center text-sm text-gray-500">
+                                <Clock className="h-4 w-4 mr-1" />
+                                {gig.category}
+                              </span>
+                            </div>
+                            <Button size="sm" variant="outline">
+                              View Details
+                            </Button>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12">
+                      <Briefcase className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">No gigs posted yet</h3>
+                      <p className="text-gray-600">
+                        Post your first gig to start connecting with talented creators!
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Available Creators Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="mt-8"
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Users className="h-5 w-5 mr-2" />
+                    Available Creators
+                  </CardTitle>
+                  <CardDescription>
+                    Browse talented creators in your area
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {creatorsLoading ? (
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {[1, 2, 3, 4].map(i => (
+                        <div key={i} className="p-4 border rounded-lg">
+                          <div className="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                          <div className="h-3 bg-gray-200 rounded animate-pulse mb-2"></div>
+                          <div className="h-3 bg-gray-200 rounded animate-pulse w-1/2"></div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : creatorsData?.creators?.length > 0 ? (
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {creatorsData.creators.map((creator: any) => (
+                        <motion.div
+                          key={creator._id}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          whileHover={{ scale: 1.02 }}
+                          className="p-4 border rounded-lg hover:shadow-md transition-all cursor-pointer"
+                        >
+                          <div className="flex items-center mb-3">
+                            <div className="w-12 h-12 bg-gradient-to-br from-electric-purple to-neon-blue rounded-full flex items-center justify-center text-white font-bold">
+                              {creator.userId?.name?.charAt(0) || 'C'}
+                            </div>
+                            <div className="ml-3">
+                              <h4 className="font-semibold text-gray-900">{creator.userId?.name}</h4>
+                              <div className="flex items-center">
+                                <Star className="h-4 w-4 text-yellow-400 mr-1" />
+                                <span className="text-sm text-gray-600">{creator.rating || 0} rating</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-sm text-gray-600">
+                              <strong>Skills:</strong> {creator.categories?.join(", ") || "No categories specified"}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              <strong>Completed Gigs:</strong> {creator.completedGigs || 0}
+                            </p>
+                            <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${
+                              creator.availability === 'available' ? 'text-green-600 bg-green-100' : 'text-gray-600 bg-gray-100'
+                            }`}>
+                              {creator.availability}
+                            </span>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">No creators available</h3>
+                      <p className="text-gray-600">
+                        Check back later to see available creators in your area
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

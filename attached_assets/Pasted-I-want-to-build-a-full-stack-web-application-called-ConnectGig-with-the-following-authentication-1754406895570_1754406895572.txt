@@ -1,0 +1,84 @@
+I want to build a full-stack web application called **ConnectGig** with the following authentication and dashboard logic:
+
+---
+
+🔐 **Authentication Requirements** (JWT-based):
+
+- Implement **sign up and login pages** (UI + backend API).
+- On **sign up**, user selects role: `creator` or `client`.
+- On successful signup:
+  - Store credentials in **MongoDB** using Mongoose.
+  - Passwords must be hashed with **bcrypt**.
+  - Generate and return **JWT token**.
+- On **login**, verify credentials and return JWT.
+- Use **localStorage** to store JWT on frontend.
+- Redirect users to their respective dashboards based on role.
+- Protect `/creator-dashboard` and `/client-dashboard` using JWT middleware.
+
+---
+
+🧑‍🎨 **UI Requirements** (React.js frontend):
+
+1. **Login Page**
+   - Email, password fields
+   - Submit button
+   - Link to sign-up
+
+2. **Sign-Up Page**
+   - Name, email, password, confirm password
+   - Role selection (Creator or Client) with toggle UI
+   - Submit button
+
+3. **Creator Dashboard** `/creator-dashboard`
+   - Show welcome message
+   - Allow:
+     - Upload portfolio (text link or file upload)
+     - Set availability (radio buttons, dropdown)
+     - Select gig categories of interest
+     - List of nearby gigs (dummy data initially)
+     - Chatbox or message list placeholder
+
+4. **Client Dashboard** `/client-dashboard`
+   - Show welcome message
+   - Allow:
+     - Post new gig (title, location, description, budget)
+     - View nearby available creators
+     - Chat window placeholder
+     - View booking confirmations
+     - Leave reviews
+
+---
+
+💽 **Backend Requirements** (Node.js + Express + MongoDB):
+
+- Use Express Router to separate auth routes and dashboard routes.
+- Create MongoDB models:
+  - User (with name, email, password, role, portfolio, availability, etc.)
+  - Gig (for clients to post)
+  - Booking (optional)
+- Middleware to verify JWT token
+- Separate route protections for creator and client dashboards
+
+---
+
+🎨 **Style**:
+- Use **TailwindCSS** for modern UI
+- Color Palette:
+  - Purple `#A855F7`, Sky `#0EA5E9`, Slate `#1E293B`
+- Use minimal card-based UI with hover animations
+- Must be fully responsive (desktop and mobile)
+
+---
+
+📦 **Output Files**:
+- All frontend pages as `.jsx` files (no `.tsx`)
+- Backend in `backend/` folder (Node + Express)
+- Frontend in `frontend/` folder (React)
+- Add comments in code for each major function
+
+---
+
+Once done, allow me to:
+- Test signup/login
+- Navigate to dashboards
+- Log out

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -80,12 +81,16 @@ export default function Home() {
             
             {/* Desktop Auth Buttons */}
             <div className="hidden md:flex items-center space-x-4">
-              <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
-                Login
-              </Button>
-              <Button className="gradient-bg text-white hover:opacity-90">
-                Sign Up
-              </Button>
+              <Link href="/login">
+                <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
+                  Login
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button className="gradient-bg text-white hover:opacity-90">
+                  Sign Up
+                </Button>
+              </Link>
             </div>
 
             {/* Mobile menu button */}
@@ -135,12 +140,16 @@ export default function Home() {
                 Reviews
               </button>
               <div className="flex flex-col space-y-2 px-3 pt-2">
-                <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start">
-                  Login
-                </Button>
-                <Button className="gradient-bg text-white justify-start">
-                  Sign Up
-                </Button>
+                <Link href="/login">
+                  <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start">
+                    Login
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button className="gradient-bg text-white justify-start">
+                    Sign Up
+                  </Button>
+                </Link>
               </div>
             </div>
           </motion.div>
@@ -198,21 +207,25 @@ export default function Home() {
                 transition={{ duration: 0.8, delay: 0.6 }}
                 className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
               >
-                <Button 
-                  size="lg" 
-                  className="gradient-bg text-white px-8 py-4 text-lg font-semibold hover:scale-105 transition-transform duration-300 shadow-lg"
-                >
-                  <Plus className="mr-2 h-5 w-5" />
-                  Post a Gig
-                </Button>
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="border-2 border-electric-purple text-electric-purple px-8 py-4 text-lg font-semibold hover:bg-electric-purple hover:text-white hover:scale-105 transition-all duration-300 shadow-lg"
-                >
-                  <UserPlus className="mr-2 h-5 w-5" />
-                  Join as Creator
-                </Button>
+                <Link href="/signup">
+                  <Button 
+                    size="lg" 
+                    className="gradient-bg text-white px-8 py-4 text-lg font-semibold hover:scale-105 transition-transform duration-300 shadow-lg"
+                  >
+                    <Plus className="mr-2 h-5 w-5" />
+                    Post a Gig
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="border-2 border-electric-purple text-electric-purple px-8 py-4 text-lg font-semibold hover:bg-electric-purple hover:text-white hover:scale-105 transition-all duration-300 shadow-lg"
+                  >
+                    <UserPlus className="mr-2 h-5 w-5" />
+                    Join as Creator
+                  </Button>
+                </Link>
               </motion.div>
             </div>
             
