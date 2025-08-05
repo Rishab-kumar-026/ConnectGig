@@ -1,0 +1,135 @@
+Design a modern, vibrant, and interactive landing page for an application called ConnectGig — a real-time, location-based gig-matching platform that connects freelancers (creators) with local short-term gigs like photography, video shoots, editing, etc.
+
+🎯 Core Objectives:
+Make the landing page eye-catching, modern, and interactive.
+
+It should clearly convey:
+
+What ConnectGig is
+
+How it works
+
+Key features
+
+Social proof (testimonials)
+
+A strong call-to-action for both clients and freelancers.
+
+🖼️ Sections & Requirements:
+Hero Section
+Bold headline like: "Find Local Gigs Instantly. Hire Creators on the Go."
+
+Subtext: Short line explaining the product (e.g., “Connect freelancers with real-time short-term gigs near them using maps, chat, and instant matching.”)
+
+CTA Buttons:
+
+Post a Gig
+
+Join as Creator
+
+Eye-catching image or 3D illustration of a gig happening (e.g., photographer with client, editing on laptop).
+
+Gradient background or playful mesh style matching the brand.
+
+Optionally: Live demo preview or animation showing how a request is posted/accepted.
+
+How It Works Section
+3-Step Process in horizontal or vertical layout:
+
+Post a Gig Request
+
+Nearby Creators Accept
+
+Chat, Track, and Get It Done
+
+Use icons and short descriptions.
+
+Features Section
+Each feature as a card with icons/illustrations and hover animations.
+
+Key Features to highlight:
+
+Real-time Gig Matching
+
+Geolocation Tracking
+
+Secure In-app Chat
+
+Profile & Ratings
+
+One-Click Accept or Decline
+
+Creator & Client Dashboard
+
+Testimonials / Social Proof
+Cards with profile images, names, and feedback from creators & clients.
+
+Option to show star ratings and quotes.
+
+CTA Section (Split for Creators & Clients)
+Two separate buttons:
+
+“I want to find gigs” (Creator)
+
+“I want to hire talent” (Client)
+
+Minimal background with subtle animation.
+
+About ConnectGig (Optional Section)
+Short paragraph describing the mission — "Empowering creators to earn. Helping clients get things done fast."
+
+Footer
+Logo
+
+Quick Links: Home, Features, Login, Signup
+
+Social Media Icons
+
+Contact Email
+
+Copyright
+
+🎨 Color Palette Inspiration:
+Use fresh and youthful gradients to represent creativity and modern tech:
+
+Primary:
+
+Electric Purple #A855F7
+
+Neon Blue #3B82F6
+
+Accent Colors:
+
+Sunset Orange #FB923C
+
+Sky Blue #0EA5E9
+
+Backgrounds:
+
+Off-white #F9FAFB or Deep Charcoal #0F172A
+
+Use subtle mesh gradients or soft blobs for modernity.
+
+Font:
+
+Clean and bold, e.g., Poppins, Inter, or Urbanist
+
+🧠 UX Considerations:
+Use animations on hover or scroll to enhance interactivity.
+
+Keep buttons large and prominent.
+
+Ensure mobile responsiveness.
+
+Add micro-interactions (like bouncing icons, fade-ins).
+
+Focus on simplicity, conversion, and clarity.
+
+📁 Deliverables:
+Output in .jsx or .js format ONLY (no .tsx)
+
+One responsive page with section IDs: #hero, #how-it-works, #features, #testimonials, #cta, #footer
+
+Compatible with TailwindCSS or raw CSS modules
+
+Use components if using a framework (e.g., React)
