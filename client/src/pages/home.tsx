@@ -79,8 +79,18 @@ export default function Home() {
               </div>
             </div>
             
-            {/* Desktop Auth Buttons */}
+            {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center space-x-4">
+              <Link href="/creator">
+                <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
+                  Creator
+                </Button>
+              </Link>
+              <Link href="/client">
+                <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
+                  Client
+                </Button>
+              </Link>
               <Link href="/login">
                 <Button variant="ghost" className="text-gray-700 hover:text-electric-purple">
                   Login
@@ -139,6 +149,16 @@ export default function Home() {
               >
                 Reviews
               </button>
+              <Link href="/creator">
+                <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start w-full">
+                  Creator
+                </Button>
+              </Link>
+              <Link href="/client">
+                <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start w-full">
+                  Client
+                </Button>
+              </Link>
               <div className="flex flex-col space-y-2 px-3 pt-2">
                 <Link href="/login">
                   <Button variant="ghost" className="text-gray-700 hover:text-electric-purple justify-start">

@@ -44,7 +44,20 @@ export default function ClientDashboard() {
   const [showNewGigForm, setShowNewGigForm] = useState(false);
 
   useEffect(() => {
-    // Check if user is logged in and has client role
+    // Check current route - if accessing via /client (temp route), bypass auth
+    const currentPath = window.location.pathname;
+    if (currentPath === "/client") {
+      // Set demo user for temporary access
+      setUser({
+        id: "demo-client-id",
+        name: "Demo Client",
+        email: "client@demo.com",
+        role: "client"
+      });
+      return;
+    }
+
+    // Original auth check for /client-dashboard route
     const token = localStorage.getItem("token");
     const userData = localStorage.getItem("user");
     

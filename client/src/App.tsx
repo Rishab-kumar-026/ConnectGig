@@ -18,6 +18,8 @@ function Router() {
       <Route path="/signup" component={Signup} />
       <Route path="/creator-dashboard" component={CreatorDashboard} />
       <Route path="/client-dashboard" component={ClientDashboard} />
+      <Route path="/creator" component={CreatorDashboard} />
+      <Route path="/client" component={ClientDashboard} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -48,7 +48,20 @@ export default function CreatorDashboard() {
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    // Check if user is logged in and has creator role
+    // Check current route - if accessing via /creator (temp route), bypass auth
+    const currentPath = window.location.pathname;
+    if (currentPath === "/creator") {
+      // Set demo user for temporary access
+      setUser({
+        id: "demo-creator-id",
+        name: "Demo Creator",
+        email: "creator@demo.com",
+        role: "creator"
+      });
+      return;
+    }
+
+    // Original auth check for /creator-dashboard route
     const token = localStorage.getItem("token");
     const userData = localStorage.getItem("user");
     
@@ -342,9 +355,9 @@ export default function CreatorDashboard() {
                         </div>
                       ))}
                     </div>
-                  ) : gigsData?.gigs?.length > 0 ? (
+                  ) : gigsData?.gigs && gigsData.gigs.length > 0 ? (
                     <div className="space-y-4">
-                      {gigsData.gigs.map((gig: Gig) => (
+                      {gigsData?.gigs?.map((gig: Gig) => (
                         <motion.div
                           key={gig._id}
                           initial={{ opacity: 0, scale: 0.95 }}
