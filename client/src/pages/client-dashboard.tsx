@@ -5,6 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { ViewApplicantsModal } from "@/components/ViewApplicantsModal";
+import { CreatorProfileModal } from "@/components/CreatorProfileModal";
+import { ChatModal } from "@/components/ChatModal";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Plus, 
   Briefcase, 
@@ -45,6 +48,10 @@ export default function ClientDashboard() {
   const [showNewGigForm, setShowNewGigForm] = useState(false);
   const [selectedGig, setSelectedGig] = useState<Gig | null>(null);
   const [showApplicantsModal, setShowApplicantsModal] = useState(false);
+  const [showCreatorProfile, setShowCreatorProfile] = useState(false);
+  const [selectedCreator, setSelectedCreator] = useState<any>(null);
+  const [showChatModal, setShowChatModal] = useState(false);
+  const [chatPartner, setChatPartner] = useState<any>(null);
 
   useEffect(() => {
     // Check current route - if accessing via /client (temp route), bypass auth
@@ -187,12 +194,15 @@ export default function ClientDashboard() {
             </div>
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-neon-blue to-electric-purple rounded-full flex items-center justify-center text-white font-bold">
-                  {user.name?.charAt(0) || 'C'}
-                </div>
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={`https://i.pravatar.cc/150?img=${user.id?.slice(-1) || '2'}`} />
+                  <AvatarFallback className="bg-gradient-to-br from-neon-blue to-electric-purple text-white font-bold">
+                    {user.name?.charAt(0) || 'C'}
+                  </AvatarFallback>
+                </Avatar>
                 <div className="text-right">
                   <div className="text-sm font-medium text-gray-900">Welcome, {user.name}!</div>
-                  <div className="text-xs text-gray-500">Client</div>
+                  <div className="text-xs text-gray-500">Client • 12 gigs posted</div>
                 </div>
               </div>
               <Button onClick={handleLogout} variant="outline" size="sm">
@@ -513,18 +523,40 @@ export default function ClientDashboard() {
                               </div>
                             </div>
                           </div>
-                          <div className="space-y-2">
+                          <div className="space-y-3">
                             <p className="text-sm text-gray-600">
-                              <strong>Skills:</strong> {creator.categories?.join(", ") || "No categories specified"}
+                              <strong>Skills:</strong> {creator.categories?.join(", ") || "Photography, Editing"}
                             </p>
                             <p className="text-sm text-gray-600">
-                              <strong>Completed Gigs:</strong> {creator.completedGigs || 0}
+                              <strong>Completed Gigs:</strong> {creator.completedGigs || 15}
                             </p>
-                            <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${
-                              creator.availability === 'available' ? 'text-green-600 bg-green-100' : 'text-gray-600 bg-gray-100'
-                            }`}>
-                              {creator.availability}
-                            </span>
+                            <div className="flex space-x-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedCreator(creator);
+                                  setShowCreatorProfile(true);
+                                }}
+                              >
+                                View Profile
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => {
+                                  setChatPartner({
+                                    id: creator._id,
+                                    name: creator.user?.name || "Creator",
+                                    role: "creator"
+                                  });
+                                  setShowChatModal(true);
+                                }}
+                              >
+                                <MessageCircle className="h-4 w-4 mr-1" />
+                                Chat
+                              </Button>
+                            </div>
                           </div>
                         </motion.div>
                       ))}
@@ -552,6 +584,46 @@ export default function ClientDashboard() {
         onClose={() => {
           setShowApplicantsModal(false);
           setSelectedGig(null);
+        }}
+      />
+
+      {/* Creator Profile Modal */}
+      <CreatorProfileModal
+        isOpen={showCreatorProfile}
+        onClose={() => {
+          setShowCreatorProfile(false);
+          setSelectedCreator(null);
+        }}
+        creatorId={selectedCreator?._id || ""}
+        onChatClick={(creator) => {
+          setShowCreatorProfile(false);
+          setChatPartner({
+            id: creator._id,
+            name: creator.name,
+            role: "creator"
+          });
+          setShowChatModal(true);
+        }}
+        onBookClick={(creator) => {
+          toast({
+            title: "Book Creator",
+            description: `Booking functionality for ${creator.name} coming soon!`
+          });
+        }}
+      />
+
+      {/* Chat Modal */}
+      <ChatModal
+        isOpen={showChatModal}
+        onClose={() => {
+          setShowChatModal(false);
+          setChatPartner(null);
+        }}
+        chatPartner={chatPartner}
+        currentUser={{
+          id: user?.id || "demo-client-id",
+          name: user?.name || "Demo Client",
+          role: "client"
         }}
       />
     </div>

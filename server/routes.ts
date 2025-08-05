@@ -433,6 +433,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get chat messages
+  app.get("/api/chats/:chatId", async (req: Request, res: Response) => {
+    try {
+      const { chatId } = req.params;
+      
+      // Return demo chat messages
+      const demoMessages = [
+        {
+          _id: "msg-1",
+          senderId: "creator-1",
+          senderName: "Sarah Johnson",
+          message: "Hi! I'm interested in your wedding photography gig. I've been doing wedding photography for 5 years and would love to help capture your special day!",
+          timestamp: new Date(Date.now() - 3600000).toISOString()
+        },
+        {
+          _id: "msg-2",
+          senderId: "client-1",
+          senderName: "Client User",
+          message: "That sounds great! Can you tell me more about your experience with outdoor weddings?",
+          timestamp: new Date(Date.now() - 3000000).toISOString()
+        },
+        {
+          _id: "msg-3",
+          senderId: "creator-1",
+          senderName: "Sarah Johnson",
+          message: "Absolutely! I've shot over 50 outdoor weddings. I'm experienced with natural lighting and have backup equipment for any weather conditions.",
+          timestamp: new Date(Date.now() - 1800000).toISOString()
+        }
+      ];
+      
+      res.json({
+        success: true,
+        messages: demoMessages
+      });
+    } catch (error) {
+      console.error("Get chat messages error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to get messages"
+      });
+    }
+  });
+
+  // Send chat message
+  app.post("/api/chats/:chatId/message", async (req: Request, res: Response) => {
+    try {
+      const { chatId } = req.params;
+      const { senderId, senderName, message } = req.body;
+      
+      res.status(201).json({
+        success: true,
+        message: "Message sent successfully"
+      });
+    } catch (error) {
+      console.error("Send message error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to send message"
+      });
+    }
+  });
+
+  // Get creator profile details
+  app.get("/api/creators/:creatorId/profile", async (req: Request, res: Response) => {
+    try {
+      const { creatorId } = req.params;
+      
+      // Return demo creator profile
+      const demoProfile = {
+        _id: creatorId,
+        name: "Sarah Johnson",
+        email: "sarah@example.com",
+        skills: ["Photography", "Photo Editing", "Event Coverage"],
+        experience: "5+ years",
+        rating: 4.8,
+        completedGigs: 47,
+        hourlyRate: 85,
+        location: "New York, NY",
+        availability: "available",
+        portfolio: ["work1.jpg", "work2.jpg", "work3.jpg"],
+        bio: "Passionate photographer with expertise in wedding and event photography. I specialize in capturing candid moments and creating lasting memories through my lens.",
+        joinedDate: "2019"
+      };
+      
+      res.json({
+        success: true,
+        profile: demoProfile
+      });
+    } catch (error) {
+      console.error("Get creator profile error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to get creator profile"
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

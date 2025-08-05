@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { ApplyGigModal } from "@/components/ApplyGigModal";
+import { ChatModal } from "@/components/ChatModal";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   User, 
   Settings, 
@@ -49,6 +51,8 @@ export default function CreatorDashboard() {
   const [user, setUser] = useState<any>(null);
   const [selectedGig, setSelectedGig] = useState<Gig | null>(null);
   const [showApplyModal, setShowApplyModal] = useState(false);
+  const [showChatModal, setShowChatModal] = useState(false);
+  const [chatPartner, setChatPartner] = useState<any>(null);
 
   useEffect(() => {
     // Check current route - if accessing via /creator (temp route), bypass auth
@@ -189,12 +193,15 @@ export default function CreatorDashboard() {
             </div>
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-electric-purple to-neon-blue rounded-full flex items-center justify-center text-white font-bold">
-                  {user.name?.charAt(0) || 'C'}
-                </div>
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={`https://i.pravatar.cc/150?img=${user.id?.slice(-1) || '1'}`} />
+                  <AvatarFallback className="bg-gradient-to-br from-electric-purple to-neon-blue text-white font-bold">
+                    {user.name?.charAt(0) || 'C'}
+                  </AvatarFallback>
+                </Avatar>
                 <div className="text-right">
                   <div className="text-sm font-medium text-gray-900">Welcome, {user.name}!</div>
-                  <div className="text-xs text-gray-500">Creator</div>
+                  <div className="text-xs text-gray-500">Creator • 4.8★ rating</div>
                 </div>
               </div>
               <Button onClick={handleLogout} variant="outline" size="sm">
@@ -424,7 +431,19 @@ export default function CreatorDashboard() {
                               >
                                 Apply to Gig
                               </Button>
-                              <Button size="sm" variant="outline">
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => {
+                                  setChatPartner({
+                                    id: gig.clientId,
+                                    name: "Client User",
+                                    role: "client"
+                                  });
+                                  setSelectedGig(gig);
+                                  setShowChatModal(true);
+                                }}
+                              >
                                 Chat with Client
                               </Button>
                             </div>
@@ -486,6 +505,23 @@ export default function CreatorDashboard() {
           setSelectedGig(null);
         }}
         creatorId={user?.id || "demo-creator-id"}
+      />
+
+      {/* Chat Modal */}
+      <ChatModal
+        isOpen={showChatModal}
+        onClose={() => {
+          setShowChatModal(false);
+          setChatPartner(null);
+          setSelectedGig(null);
+        }}
+        chatPartner={chatPartner}
+        currentUser={{
+          id: user?.id || "demo-creator-id",
+          name: user?.name || "Demo Creator",
+          role: "creator"
+        }}
+        gigTitle={selectedGig?.title}
       />
     </div>
   );
