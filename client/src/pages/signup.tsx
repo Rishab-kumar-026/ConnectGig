@@ -267,7 +267,7 @@ export default function Signup() {
 
                   <Button
                     type="submit"
-                    className="w-full h-12 bg-gradient-to-r from-sunset-orange to-sky-blue text-white font-semibold text-lg hover:opacity-90 transition-opacity"
+                    className="w-full h-12 gradient-bg text-white font-semibold text-lg hover:opacity-90 transition-opacity"
                     disabled={signupMutation.isPending}
                   >
                     {signupMutation.isPending ? (

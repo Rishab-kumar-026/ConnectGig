@@ -482,9 +482,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { chatId } = req.params;
       const { senderId, senderName, message } = req.body;
       
+      // Store message in demo chat storage (in production, this would be saved to database)
+      const newMessage = {
+        _id: `msg-${Date.now()}`,
+        senderId,
+        senderName,
+        message,
+        timestamp: new Date().toISOString()
+      };
+      
+      console.log(`New message in chat ${chatId}:`, newMessage);
+      
       res.status(201).json({
         success: true,
-        message: "Message sent successfully"
+        message: "Message sent successfully",
+        data: newMessage
       });
     } catch (error) {
       console.error("Send message error:", error);

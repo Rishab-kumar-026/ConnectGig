@@ -39,25 +39,22 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  if (!chatPartner || !currentUser) {
-    return null;
-  }
-
-  const chatId = `${currentUser.id}-${chatPartner.id}`;
+  const chatId = chatPartner && currentUser ? `${currentUser.id}-${chatPartner.id}` : null;
 
   // Fetch chat messages
   const { data: messagesData, isLoading } = useQuery<{
     success: boolean;
     messages: ChatMessage[];
   }>({
-    queryKey: ["/api/chats", chatId],
-    enabled: isOpen && !!chatPartner && !!currentUser,
+    queryKey: ["/api/chats", chatId || "default"],
+    enabled: isOpen && !!chatPartner && !!currentUser && !!chatId,
     retry: 1
   });
 
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (messageText: string) => {
+      if (!chatId || !currentUser) throw new Error("Invalid chat configuration");
       return apiRequest(`/api/chats/${chatId}/message`, {
         method: "POST",
         body: JSON.stringify({
@@ -68,7 +65,9 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/chats", chatId] });
+      if (chatId) {
+        queryClient.invalidateQueries({ queryKey: ["/api/chats", chatId] });
+      }
       setNewMessage("");
     },
     onError: (error: any) => {
@@ -92,9 +91,13 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messagesData?.messages]);
 
+  if (!chatPartner || !currentUser) {
+    return null;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md h-[600px] flex flex-col">
+      <DialogContent className="w-[95vw] sm:max-w-md h-[85vh] sm:h-[600px] flex flex-col max-w-[480px]">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center space-x-3">
             <Avatar className="h-8 w-8">
@@ -118,7 +121,7 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
         </DialogHeader>
 
         {/* Messages Container */}
-        <div className="flex-1 overflow-y-auto space-y-4 py-4">
+        <div className="flex-1 overflow-y-auto space-y-3 p-2 sm:p-4">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map(i => (
@@ -155,20 +158,21 @@ export function ChatModal({ isOpen, onClose, chatPartner, currentUser, gigTitle 
         </div>
 
         {/* Message Input */}
-        <form onSubmit={handleSendMessage} className="flex space-x-2 flex-shrink-0">
+        <form onSubmit={handleSendMessage} className="flex space-x-2 flex-shrink-0 p-2 sm:p-0">
           <Input
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Type your message..."
             disabled={sendMessageMutation.isPending}
-            className="flex-1"
+            className="flex-1 text-sm sm:text-base"
           />
           <Button 
             type="submit"
             disabled={!newMessage.trim() || sendMessageMutation.isPending}
-            className="bg-electric-purple hover:bg-electric-purple/90 text-white"
+            className="bg-electric-purple hover:bg-electric-purple/90 text-white px-3 sm:px-4"
+            size="sm"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-3 w-3 sm:h-4 sm:w-4" />
           </Button>
         </form>
       </DialogContent>

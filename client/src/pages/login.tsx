@@ -167,7 +167,7 @@ export default function Login() {
 
                   <Button
                     type="submit"
-                    className="w-full h-12 bg-gradient-to-r from-electric-purple to-neon-blue text-white font-semibold text-lg hover:opacity-90 transition-opacity"
+                    className="w-full h-12 gradient-bg text-white font-semibold text-lg hover:opacity-90 transition-opacity"
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? (

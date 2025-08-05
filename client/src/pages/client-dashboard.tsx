@@ -182,40 +182,41 @@ export default function ClientDashboard() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center h-auto sm:h-16 py-2 sm:py-0 gap-2 sm:gap-0">
             <div className="flex items-center">
-              <h1 className="text-2xl font-bold gradient-bg bg-clip-text text-transparent">
+              <h1 className="text-xl sm:text-2xl font-bold gradient-bg bg-clip-text text-transparent">
                 ConnectGig
               </h1>
-              <span className="ml-4 px-3 py-1 bg-neon-blue text-white text-sm rounded-full">
+              <span className="ml-2 sm:ml-4 px-2 sm:px-3 py-1 bg-neon-blue text-white text-xs sm:text-sm rounded-full">
                 Client Dashboard
               </span>
             </div>
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-3">
-                <Avatar className="h-10 w-10">
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Avatar className="h-8 w-8 sm:h-10 sm:w-10">
                   <AvatarImage src={`https://i.pravatar.cc/150?img=${user.id?.slice(-1) || '2'}`} />
-                  <AvatarFallback className="bg-gradient-to-br from-neon-blue to-electric-purple text-white font-bold">
+                  <AvatarFallback className="bg-gradient-to-br from-neon-blue to-electric-purple text-white font-bold text-xs sm:text-sm">
                     {user.name?.charAt(0) || 'C'}
                   </AvatarFallback>
                 </Avatar>
-                <div className="text-right">
+                <div className="text-right hidden sm:block">
                   <div className="text-sm font-medium text-gray-900">Welcome, {user.name}!</div>
                   <div className="text-xs text-gray-500">Client • 12 gigs posted</div>
                 </div>
               </div>
-              <Button onClick={handleLogout} variant="outline" size="sm">
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
+              <Button onClick={handleLogout} variant="outline" size="sm" className="text-xs sm:text-sm">
+                <LogOut className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Logout</span>
+                <span className="sm:hidden">Exit</span>
               </Button>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid lg:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {/* Post New Gig Section */}
           <div className="lg:col-span-1">
             <motion.div
