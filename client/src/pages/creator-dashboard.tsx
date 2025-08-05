@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -232,9 +232,30 @@ export default function CreatorDashboard() {
                               <FormLabel>Portfolio URL</FormLabel>
                               <FormControl>
                                 <Input
-                                  placeholder="https://your-portfolio.com"
+                                  placeholder="https://your-portfolio.com or Behance/Instagram link"
                                   {...field}
                                   className="focus:border-electric-purple focus:ring-electric-purple"
+                                />
+                              </FormControl>
+                              <FormDescription>
+                                Add links to your work (YouTube, Behance, Instagram, personal website)
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="bio"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Bio</FormLabel>
+                              <FormControl>
+                                <textarea
+                                  placeholder="Tell clients about your experience and style..."
+                                  {...field}
+                                  className="w-full p-2 border rounded-md focus:border-electric-purple focus:ring-electric-purple min-h-[80px] resize-none"
                                 />
                               </FormControl>
                               <FormMessage />
@@ -381,9 +402,14 @@ export default function CreatorDashboard() {
                                 {gig.category}
                               </span>
                             </div>
-                            <Button size="sm" className="bg-electric-purple hover:bg-electric-purple/90">
-                              Accept Gig
-                            </Button>
+                            <div className="flex space-x-2">
+                              <Button size="sm" className="bg-electric-purple hover:bg-electric-purple/90 text-white">
+                                Apply to Gig
+                              </Button>
+                              <Button size="sm" variant="outline">
+                                Chat with Client
+                              </Button>
+                            </div>
                           </div>
                         </motion.div>
                       ))}

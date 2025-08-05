@@ -28,6 +28,7 @@ export const gigSchema = z.object({
 
 export const creatorProfileSchema = z.object({
   portfolio: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  bio: z.string().optional(),
   availability: z.enum(["available", "busy", "unavailable"]),
   categories: z.array(z.string()).min(1, "Select at least one category"),
   userId: z.string()
@@ -72,6 +73,7 @@ export interface CreatorProfile {
   _id?: string;
   userId: string;
   portfolio?: string;
+  bio?: string;
   availability: "available" | "busy" | "unavailable";
   categories: string[];
   rating?: number;

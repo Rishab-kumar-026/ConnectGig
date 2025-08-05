@@ -376,9 +376,9 @@ export default function ClientDashboard() {
                         </div>
                       ))}
                     </div>
-                  ) : gigsData?.gigs?.length > 0 ? (
+                  ) : gigsData?.gigs && gigsData.gigs.length > 0 ? (
                     <div className="space-y-4">
-                      {gigsData.gigs.map((gig: Gig) => (
+                      {gigsData?.gigs?.map((gig: Gig) => (
                         <motion.div
                           key={gig._id}
                           initial={{ opacity: 0, scale: 0.95 }}
@@ -407,9 +407,16 @@ export default function ClientDashboard() {
                                 {gig.category}
                               </span>
                             </div>
-                            <Button size="sm" variant="outline">
-                              View Details
-                            </Button>
+                            <div className="flex space-x-2">
+                              <Button size="sm" variant="outline">
+                                View Details
+                              </Button>
+                              {gig.status === 'open' && (
+                                <Button size="sm" className="bg-electric-purple hover:bg-electric-purple/90 text-white">
+                                  View Applicants
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         </motion.div>
                       ))}
@@ -455,9 +462,9 @@ export default function ClientDashboard() {
                         </div>
                       ))}
                     </div>
-                  ) : creatorsData?.creators?.length > 0 ? (
+                  ) : creatorsData?.creators && creatorsData.creators.length > 0 ? (
                     <div className="grid md:grid-cols-2 gap-4">
-                      {creatorsData.creators.map((creator: any) => (
+                      {creatorsData?.creators?.map((creator: any) => (
                         <motion.div
                           key={creator._id}
                           initial={{ opacity: 0, scale: 0.95 }}
@@ -469,8 +476,19 @@ export default function ClientDashboard() {
                             <div className="w-12 h-12 bg-gradient-to-br from-electric-purple to-neon-blue rounded-full flex items-center justify-center text-white font-bold">
                               {creator.userId?.name?.charAt(0) || 'C'}
                             </div>
-                            <div className="ml-3">
-                              <h4 className="font-semibold text-gray-900">{creator.userId?.name}</h4>
+                            <div className="ml-3 flex-1">
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-semibold text-gray-900">{creator.userId?.name}</h4>
+                                <span className={`px-2 py-1 text-xs rounded-full ${
+                                  creator.availability === 'available' 
+                                    ? 'bg-green-100 text-green-800' 
+                                    : creator.availability === 'busy'
+                                    ? 'bg-yellow-100 text-yellow-800'
+                                    : 'bg-red-100 text-red-800'
+                                }`}>
+                                  {creator.availability || 'Available'}
+                                </span>
+                              </div>
                               <div className="flex items-center">
                                 <Star className="h-4 w-4 text-yellow-400 mr-1" />
                                 <span className="text-sm text-gray-600">{creator.rating || 0} rating</span>

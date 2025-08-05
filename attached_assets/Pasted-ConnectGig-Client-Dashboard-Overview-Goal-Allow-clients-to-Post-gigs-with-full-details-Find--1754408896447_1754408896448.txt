@@ -1,0 +1,164 @@
+ConnectGig: Client Dashboard Overview
+🎯 Goal:
+Allow clients to:
+
+Post gigs with full details
+
+Find and view nearby creators
+
+Communicate with applicants
+
+Confirm bookings
+
+Leave ratings and reviews
+
+✅ Core Features to Include
+Feature	Purpose
+1. Post a Gig	Create a job request with location, budget, etc.
+2. Manage My Gigs	View posted gigs and their status (open/assigned/completed)
+3. View Nearby Creators	Show list of creators around the posted gig’s location
+4. View Applicants	View and manage creators who applied to a gig
+5. Chat with Creators	Communicate before confirming bookings
+6. Confirm Bookings	Approve or assign creator to a gig
+7. Leave Reviews	Rate and review after gig completion
+8. View Booking History	See completed or past gigs and reviews given
+
+🧱 Current Features You Mentioned
+Let’s convert these to working modules:
+
+1. 📝 Post a Gig
+UI: Form with fields:
+
+Title, Description, Location (map input or dropdown), Category, Budget, Deadline
+
+Backend:
+
+POST /api/gigs
+
+Save in Gig model with clientID, status, and geolocation
+
+DB Example:
+
+js
+Copy
+Edit
+{
+  title: 'Photography for Event',
+  location: { type: "Point", coordinates: [78.5, 17.4] },
+  category: 'Photography',
+  budget: 5000,
+  deadline: '2025-08-25',
+  clientID: ObjectId('...'),
+  applicants: [],
+  assignedTo: null,
+  status: 'open'
+}
+2. 📋 Manage My Gigs
+UI: Table/List view with tabs: Open, Assigned, Completed
+
+Backend:
+
+GET /api/gigs/client/:id
+
+Filter based on status
+
+3. 🌍 View Nearby Creators
+UI: Grid/List of creator cards with filters (category, ratings)
+
+Backend:
+
+Use $geoNear query with the posted gig’s location
+
+GET /api/creators/nearby?lat=...&lng=...&category=...
+
+4. 📥 View Applicants
+UI: Under each open gig, show list of creators who applied
+
+Backend:
+
+Each Gig document stores applicants: [creatorIDs]
+
+GET /api/gigs/:gigId/applicants to retrieve creator info
+
+5. 💬 Chat with Creators
+UI: Chatbox component per gig/creator
+
+Backend:
+
+Chat model: { senderID, receiverID, gigID, messages[] }
+
+Use Socket.io or simple polling for real-time messages
+
+6. ✅ Confirm Booking
+UI: Button beside creator applicant → “Confirm Booking”
+
+Backend:
+
+PUT /api/gigs/:gigId/assign
+
+Set assignedTo field and change status to assigned
+
+7. ⭐ Leave Reviews
+UI: Modal or form to rate and comment after gig completion
+
+Backend:
+
+POST /api/reviews
+
+Add under Booking or Gig with client’s user ID
+
+8. 📚 View Booking History
+UI: Timeline or cards showing completed gigs
+
+Backend:
+
+GET /api/gigs/client/:id?status=completed
+
+📐 Suggested Folder Structure
+plaintext
+Copy
+Edit
+frontend/
+│
+├── components/
+│   ├── ClientDashboard/
+│   │   ├── PostGigForm.jsx
+│   │   ├── MyGigs.jsx
+│   │   ├── NearbyCreators.jsx
+│   │   ├── ApplicantsList.jsx
+│   │   ├── ChatWithCreator.jsx
+│   │   ├── BookingConfirmation.jsx
+│   │   └── ReviewForm.jsx
+│
+├── pages/
+│   ├── client-dashboard.jsx
+│
+backend/
+├── models/
+│   ├── User.js
+│   ├── Gig.js
+│   ├── Chat.js
+│   ├── Review.js
+│
+├── routes/
+│   ├── gigs.js
+│   ├── clients.js
+│   ├── chat.js
+│   ├── review.js
+🎨 UI/UX Tips
+Use dashboard layout with side nav: My Gigs, Post Gig, Creators, Messages, Settings
+
+Show real-time gig status badges (open, assigned, completed)
+
+Add gig cards with gradient hover and simple icons
+
+Use Toast notifications for actions like gig post, booking confirm, etc.
+
+🛠️ Bonus Ideas
+Saved creators or “Favorites” for clients
+
+Auto-suggestions for gig titles & categories
+
+Alert if gig budget is too low for available talent
+
+Email/SMS alerts when a creator applies

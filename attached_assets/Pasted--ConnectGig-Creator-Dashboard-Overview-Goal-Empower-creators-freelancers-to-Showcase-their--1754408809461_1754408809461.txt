@@ -1,0 +1,138 @@
+ ConnectGig: Creator Dashboard Overview
+🎯 Goal:
+Empower creators (freelancers) to:
+
+Showcase their work
+
+Stay available for gigs
+
+Get alerts for nearby gigs
+
+Apply & communicate quickly
+
+✅ Core Features to Include
+Feature	Purpose
+1. Profile Section	Display creator’s info, availability, location
+2. Portfolio Upload	Add links or media to showcase work
+3. Set Availability	Indicate if currently accepting gigs
+4. Set Gig Preferences	Choose categories of gigs (e.g. photography, editing, etc.)
+5. Real-Time Nearby Gigs	Show gigs based on location with filters
+6. Apply to Gigs	Allow one-click apply/book to gigs
+7. Client Communication (Chat)	Send/receive messages from clients
+8. Gig History / Bookings	Show past or ongoing gigs
+9. Ratings & Reviews	See feedback from clients (if available)
+
+🧱 Current Features You Mentioned
+Let’s make these functional one by one:
+
+1. 🔐 Sign Up & Login
+Already planned — stores creator data in MongoDB with JWT
+
+2. 📁 Upload Portfolio
+UI: Upload media (images/videos) or paste URLs (YouTube, Behance, Instagram)
+
+Backend:
+
+Store URLs or file links in MongoDB under User model → portfolio: [String]
+
+Optional: Integrate with Cloudinary for file hosting
+
+3. 📅 Set Availability
+UI: Toggle switch or dropdown
+
+Backend:
+
+Update availability: Boolean in creator profile
+
+Show “Available Now” on creator card for clients
+
+4. 🎯 Gig Preferences
+UI: Checkboxes/multi-select (Photography, Video Editing, etc.)
+
+Backend:
+
+Store in User.gigPreferences: [String]
+
+Use to filter or recommend gigs later
+
+5. 🌍 Nearby Gigs
+UI: Show gig cards with distance (map preview optional)
+
+Backend:
+
+Use geolocation API + MongoDB $geoNear or coordinates
+
+Fetch gigs posted by clients near the creator’s saved location
+
+6. 📤 Apply to Gigs
+UI: “Apply” button on each gig
+
+Backend:
+
+POST route to /gigs/apply
+
+Add creator’s ID to that gig’s applicants array
+
+Optional notification to client
+
+7. 💬 Client Chat
+UI: Message window (basic version: textbox + message list)
+
+Backend:
+
+Create a Chat model with participants and messages
+
+Socket.io or polling for real-time
+
+8. 📚 Gig History / Active Bookings
+UI: Tabs or cards (Past Gigs, Upcoming Gigs)
+
+Backend:
+
+Link User to Booking model
+
+Show bookings where creatorID = current user
+
+9. ⭐ Ratings & Reviews
+UI: Show stars and client comments per gig
+
+Backend:
+
+On Booking, allow review to be left by client
+
+Store rating and comment under reviews subdocument
+
+📐 Recommended Folder & File Structure
+plaintext
+Copy
+Edit
+frontend/
+│
+├── components/
+│   ├── CreatorDashboard/
+│   │   ├── ProfileCard.jsx
+│   │   ├── PortfolioUploader.jsx
+│   │   ├── AvailabilityToggle.jsx
+│   │   ├── GigPreferences.jsx
+│   │   ├── NearbyGigs.jsx
+│   │   ├── ChatBox.jsx
+│   │   └── GigHistory.jsx
+│
+├── pages/
+│   ├── creator-dashboard.jsx
+│
+backend/
+│
+├── models/
+│   ├── User.js
+│   ├── Gig.js
+│   ├── Booking.js
+│   └── Chat.js
+│
+├── routes/
+│   ├── auth.js
+│   ├── gigs.js
+│   ├── creators.js
+│   ├── chat.js
+│
+└── controllers/
