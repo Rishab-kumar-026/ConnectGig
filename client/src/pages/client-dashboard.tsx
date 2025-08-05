@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { ViewApplicantsModal } from "@/components/ViewApplicantsModal";
 import { CreatorProfileModal } from "@/components/CreatorProfileModal";
 import { ChatModal } from "@/components/ChatModal";
+import { GigDetailsModal } from "@/components/GigDetailsModal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Plus, 
@@ -19,7 +20,9 @@ import {
   LogOut,
   Clock,
   User,
-  CheckCircle
+  CheckCircle,
+  Eye,
+  Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,6 +55,7 @@ export default function ClientDashboard() {
   const [selectedCreator, setSelectedCreator] = useState<any>(null);
   const [showChatModal, setShowChatModal] = useState(false);
   const [chatPartner, setChatPartner] = useState<any>(null);
+  const [showGigDetails, setShowGigDetails] = useState(false);
 
   useEffect(() => {
     // Check current route - if accessing via /client (temp route), bypass auth
@@ -216,7 +220,7 @@ export default function ClientDashboard() {
       </header>
 
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-8">
           {/* Post New Gig Section */}
           <div className="lg:col-span-1">
             <motion.div
@@ -408,41 +412,53 @@ export default function ClientDashboard() {
                           whileHover={{ scale: 1.02 }}
                           className="p-6 border rounded-lg hover:shadow-md transition-all"
                         >
-                          <div className="flex justify-between items-start mb-3">
-                            <div>
-                              <h3 className="text-lg font-semibold text-gray-900">{gig.title}</h3>
-                              <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(gig.status)}`}>
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 gap-2">
+                            <div className="flex-1">
+                              <h3 className="text-base sm:text-lg font-semibold text-gray-900 leading-tight">{gig.title}</h3>
+                              <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full mt-1 ${getStatusColor(gig.status)}`}>
                                 {gig.status.charAt(0).toUpperCase() + gig.status.slice(1)}
                               </span>
                             </div>
-                            <span className="text-2xl font-bold text-green-600">${gig.budget}</span>
+                            <span className="text-xl sm:text-2xl font-bold text-green-600">${gig.budget}</span>
                           </div>
-                          <p className="text-gray-600 mb-3">{gig.description}</p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-4">
-                              <span className="flex items-center text-sm text-gray-500">
-                                <MapPin className="h-4 w-4 mr-1" />
+                          <p className="text-gray-600 mb-3 text-sm sm:text-base line-clamp-2">{gig.description}</p>
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:space-x-4">
+                              <span className="flex items-center text-xs sm:text-sm text-gray-500">
+                                <MapPin className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                                 {gig.location}
                               </span>
-                              <span className="flex items-center text-sm text-gray-500">
-                                <Clock className="h-4 w-4 mr-1" />
+                              <span className="flex items-center text-xs sm:text-sm text-gray-500">
+                                <Clock className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                                 {gig.category}
                               </span>
                             </div>
-                            <div className="flex space-x-2">
-                              <Button size="sm" variant="outline">
-                                View Details
+                            <div className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedGig(gig);
+                                  setShowGigDetails(true);
+                                }}
+                                className="w-full text-xs sm:text-sm"
+                              >
+                                <Eye className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                                <span className="hidden sm:inline">View Details</span>
+                                <span className="sm:hidden">Details</span>
                               </Button>
                               {gig.status === 'open' && (
                                 <Button 
                                   size="sm" 
-                                  className="bg-electric-purple hover:bg-electric-purple/90 text-white"
+                                  className="w-full bg-electric-purple hover:bg-electric-purple/90 text-white text-xs sm:text-sm"
                                   onClick={() => {
                                     setSelectedGig(gig);
                                     setShowApplicantsModal(true);
                                   }}
                                 >
-                                  View Applicants
+                                  <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                                  <span className="hidden sm:inline">View Applicants</span>
+                                  <span className="sm:hidden">Applicants</span>
                                 </Button>
                               )}
                             </div>
@@ -542,8 +558,10 @@ export default function ClientDashboard() {
                                   setSelectedCreator(creator);
                                   setShowCreatorProfile(true);
                                 }}
+                                className="text-xs sm:text-sm flex-1"
                               >
-                                View Profile
+                                <span className="hidden sm:inline">View Profile</span>
+                                <span className="sm:hidden">Profile</span>
                               </Button>
                               <Button 
                                 size="sm" 
@@ -556,8 +574,9 @@ export default function ClientDashboard() {
                                   });
                                   setShowChatModal(true);
                                 }}
+                                className="text-xs sm:text-sm flex-1"
                               >
-                                <MessageCircle className="h-4 w-4 mr-1" />
+                                <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                                 Chat
                               </Button>
                             </div>
@@ -589,6 +608,21 @@ export default function ClientDashboard() {
           setShowApplicantsModal(false);
           setSelectedGig(null);
         }}
+      />
+
+      {/* Gig Details Modal */}
+      <GigDetailsModal
+        isOpen={showGigDetails}
+        onClose={() => {
+          setShowGigDetails(false);
+          setSelectedGig(null);
+        }}
+        gig={selectedGig}
+        onViewApplicants={() => {
+          setShowGigDetails(false);
+          setShowApplicantsModal(true);
+        }}
+        canViewApplicants={true}
       />
 
       {/* Creator Profile Modal */}

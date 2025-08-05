@@ -215,7 +215,7 @@ export default function CreatorDashboard() {
       </header>
 
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-8">
           {/* Profile Section */}
           <div className="lg:col-span-1">
             <motion.div
@@ -224,12 +224,12 @@ export default function CreatorDashboard() {
               transition={{ duration: 0.6 }}
             >
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <User className="h-5 w-5 mr-2" />
+                <CardHeader className="pb-3 sm:pb-6">
+                  <CardTitle className="flex items-center text-base sm:text-lg">
+                    <User className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
                     Creator Profile
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-sm">
                     Update your portfolio and availability
                   </CardDescription>
                 </CardHeader>
